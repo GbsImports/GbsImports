@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Manual — Despertador Aurora</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Serif+Display&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --sunrise-gold: #F5A623;
+    --sunrise-amber: #E8760A;
+    --sky-blue: #2D6FA4;
+    --deep-night: #1A1F2E;
+    --dusk: #3B4A6B;
+    --dawn-pink: #F9EDE0;
+    --paper: #FDFAF6;
+    --text: #2C2C2C;
+    --muted: #717171;
+    --divider: #E8E0D5;
+    --tag-bg: #FFF3E0;
+    --tag-border: #F5A623;
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--paper);
+    color: var(--text);
+    line-height: 1.65;
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 0 0 60px 0;
+  }
+
+  /* CAPA */
+  .cover {
+    background: linear-gradient(160deg, var(--deep-night) 0%, var(--dusk) 55%, #6B4E35 100%);
+    color: white;
+    padding: 52px 40px 44px;
+    position: relative;
+    overflow: hidden;
+  }
+  .cover::after {
+    content: '';
+    position: absolute;
+    bottom: -30px; left: 50%;
+    transform: translateX(-50%);
+    width: 260px; height: 260px;
+    background: radial-gradient(circle, rgba(245,166,35,0.28) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .cover-eyebrow {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    color: var(--sunrise-gold);
+    margin-bottom: 12px;
+  }
+  .cover h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 36px;
+    font-weight: 400;
+    line-height: 1.2;
+    margin-bottom: 10px;
+  }
+  .cover h1 span { color: var(--sunrise-gold); }
+  .cover-sub {
+    font-size: 14px;
+    color: rgba(255,255,255,0.65);
+    margin-top: 6px;
+  }
+  .sun-icon {
+    position: absolute;
+    top: 30px; right: 36px;
+    font-size: 64px;
+    opacity: 0.18;
+    line-height: 1;
+  }
+
+  /* AVISO TOMADA */
+  .power-notice {
+    background: #1A1F2E;
+    color: #fff;
+    padding: 16px 40px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-size: 14px;
+    font-weight: 500;
+  }
+  .power-notice .plug-icon {
+    font-size: 26px;
+    flex-shrink: 0;
+  }
+  .power-notice span { color: var(--sunrise-gold); font-weight: 700; }
+
+  /* INTRO */
+  .intro {
+    background: var(--dawn-pink);
+    padding: 28px 40px;
+    border-bottom: 1px solid var(--divider);
+    font-size: 14.5px;
+    color: #5A4030;
+    line-height: 1.7;
+  }
+  .intro-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 14px;
+  }
+  .intro-badge {
+    background: white;
+    border: 1px solid #D4A97A;
+    color: #7A4A1E;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 5px 13px;
+    border-radius: 20px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  /* DIAGRAMA DO PRODUTO */
+  .diagram-section {
+    padding: 36px 40px;
+    border-bottom: 2px solid var(--divider);
+    background: #F8F6F2;
+  }
+  .diagram-title {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 20px;
+    text-align: center;
+  }
+  .diagram-wrap {
+    width: 100%;
+    overflow: visible;
+  }
+
+  /* ÍNDICE */
+  .index-box {
+    padding: 28px 40px;
+    border-bottom: 2px solid var(--divider);
+  }
+  .index-box h2 {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 16px;
+  }
+  .index-list {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px 24px;
+    list-style: none;
+  }
+  .index-list li a {
+    text-decoration: none;
+    color: var(--sky-blue);
+    font-size: 14px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .index-list li a:hover { text-decoration: underline; }
+  .index-num {
+    background: var(--sunrise-gold);
+    color: white;
+    font-size: 11px;
+    font-weight: 700;
+    width: 20px; height: 20px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+
+  /* SEÇÕES */
+  .section {
+    padding: 36px 40px;
+    border-bottom: 1px solid var(--divider);
+  }
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 24px;
+  }
+  .section-icon {
+    width: 44px; height: 44px;
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px;
+    flex-shrink: 0;
+  }
+  .icon-gold   { background: linear-gradient(135deg, #FFF3E0, #FFE0B2); }
+  .icon-blue   { background: linear-gradient(135deg, #E3F2FD, #BBDEFB); }
+  .icon-green  { background: linear-gradient(135deg, #E8F5E9, #C8E6C9); }
+  .icon-purple { background: linear-gradient(135deg, #F3E5F5, #E1BEE7); }
+  .icon-teal   { background: linear-gradient(135deg, #E0F2F1, #B2DFDB); }
+  .icon-pink   { background: linear-gradient(135deg, #FCE4EC, #F8BBD0); }
+  .icon-night  { background: linear-gradient(135deg, #E8EAF6, #C5CAE9); }
+
+  .section-header h2 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 24px;
+    font-weight: 400;
+    color: var(--deep-night);
+  }
+
+  /* steps */
+  .steps { display: flex; flex-direction: column; gap: 16px; }
+  .step { display: flex; gap: 16px; align-items: flex-start; }
+  .step-num {
+    background: var(--deep-night);
+    color: white;
+    font-size: 13px;
+    font-weight: 700;
+    min-width: 28px; height: 28px;
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    margin-top: 1px;
+    flex-shrink: 0;
+  }
+  .step-body { flex: 1; }
+  .step-title {
+    font-weight: 600;
+    font-size: 15px;
+    color: var(--deep-night);
+    margin-bottom: 3px;
+  }
+  .step-desc { font-size: 14px; color: #4A4A4A; }
+
+  /* tags */
+  .options { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .tag {
+    background: var(--tag-bg);
+    border: 1px solid var(--tag-border);
+    color: var(--sunrise-amber);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 20px;
+  }
+  .tag.blue  { background: #E3F2FD; border-color: #2D6FA4; color: var(--sky-blue); }
+  .tag.green { background: #E8F5E9; border-color: #388E3C; color: #2E7D32; }
+  .tag.purple { background: #F3E5F5; border-color: #7B1FA2; color: #6A1B9A; }
+
+  /* callout */
+  .callout {
+    background: #FFF8E1;
+    border-left: 3px solid var(--sunrise-gold);
+    padding: 14px 18px;
+    border-radius: 0 8px 8px 0;
+    font-size: 13.5px;
+    color: #5D4037;
+    margin-top: 20px;
+  }
+  .callout strong { color: var(--sunrise-amber); }
+  .callout.blue { background: #E8F4FD; border-color: var(--sky-blue); color: #1A3A5C; }
+  .callout.blue strong { color: var(--sky-blue); }
+  .callout.purple { background: #F3E5F5; border-color: #7B1FA2; color: #4A148C; }
+  .callout.purple strong { color: #7B1FA2; }
+
+  /* control map */
+  .control-map {
+    background: #F5F7FA;
+    border: 1px solid var(--divider);
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 24px;
+  }
+  .control-map h3 {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 14px;
+  }
+  .control-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .control-item { display: flex; gap: 10px; align-items: flex-start; }
+  .control-label {
+    background: var(--deep-night);
+    color: white;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 4px 9px;
+    border-radius: 6px;
+    white-space: nowrap;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+  .control-desc { font-size: 13px; color: #4A4A4A; }
+
+  /* sound table */
+  .sound-table { width: 100%; border-collapse: collapse; font-size: 13.5px; margin-top: 16px; }
+  .sound-table th {
+    background: var(--deep-night);
+    color: white;
+    padding: 9px 14px;
+    text-align: left;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+  }
+  .sound-table td { padding: 9px 14px; border-bottom: 1px solid var(--divider); color: #3C3C3C; }
+  .sound-table tr:last-child td { border-bottom: none; }
+  .sound-table tr:nth-child(even) td { background: #FAFAFA; }
+
+  /* footer */
+  .footer {
+    padding: 28px 40px;
+    background: var(--deep-night);
+    color: rgba(255,255,255,0.6);
+    font-size: 13px;
+    text-align: center;
+    line-height: 1.9;
+  }
+  .footer a { color: var(--sunrise-gold); text-decoration: none; }
+  .footer a:hover { text-decoration: underline; }
+  .footer-contacts { margin-top: 10px; display: flex; justify-content: center; gap: 28px; flex-wrap: wrap; }
+  .footer-contact-item { display: flex; align-items: center; gap: 6px; }
+
+  @media (max-width: 500px) {
+    .cover, .section, .index-box, .intro, .diagram-section { padding-left: 22px; padding-right: 22px; }
+    .control-grid, .index-list { grid-template-columns: 1fr; }
+    .cover h1 { font-size: 28px; }
+    .power-notice { padding-left: 22px; padding-right: 22px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- CAPA -->
+<div class="cover">
+  <div class="sun-icon">☀️</div>
+  <div class="cover-eyebrow">Guia de uso completo</div>
+  <h1>Despertador<br><span>Luz Aurora</span></h1>
+  <div class="cover-sub">Modelo BL50 &nbsp;·&nbsp; Wake-up Light Sound Machine</div>
+</div>
+
+<!-- AVISO TOMADA -->
+<div class="power-notice">
+  <div class="plug-icon">🔌</div>
+  <div><span>Importante:</span> Este aparelho funciona somente ligado na tomada. Não possui bateria interna.</div>
+</div>
+
+<!-- INTRO -->
+<div class="intro">
+  <strong>Bem-vindo!</strong> Este aparelho foi criado para tornar seus momentos de acordar e dormir muito mais agradáveis — de forma natural, sem susto e sem estresse.
+  <div class="intro-badges">
+    <span class="intro-badge">☀️ Acorda com luz gradual</span>
+    <span class="intro-badge">🌙 Induz o sono</span>
+    <span class="intro-badge">👶 Ideal para bebês</span>
+    <span class="intro-badge">🧑 Adultos e crianças</span>
+    <span class="intro-badge">💓 Som de batimentos maternos</span>
+    <span class="intro-badge">🎵 30 sons relaxantes</span>
+  </div>
+</div>
+
+<!-- DIAGRAMA DO PRODUTO -->
+<div class="diagram-section" id="diagrama">
+  <div class="diagram-title">Conheça os controles do aparelho</div>
+  <div class="diagram-wrap">
+    <svg width="100%" viewBox="0 0 680 480" xmlns="http://www.w3.org/2000/svg" style="display:block;">
+      <defs>
+        <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+          <path d="M2 1L8 5L2 9" fill="none" stroke="#2D6FA4" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </marker>
+      </defs>
+
+      <!-- corpo do aparelho: círculo principal -->
+      <ellipse cx="340" cy="290" rx="148" ry="144" fill="#E8EBF2" stroke="#B0B8CC" stroke-width="2"/>
+      <!-- sombra interna sutil -->
+      <ellipse cx="340" cy="295" rx="136" ry="132" fill="#D8DCE8" stroke="none"/>
+      <!-- face frontal -->
+      <ellipse cx="340" cy="288" rx="134" ry="130" fill="#ECEEF5" stroke="#C0C6D8" stroke-width="1.2"/>
+
+      <!-- display LCD - retângulo arredondado central -->
+      <rect x="265" y="312" width="150" height="52" rx="8" fill="#1A2035" stroke="#0D1525" stroke-width="1.5"/>
+      <!-- dígitos do display (decorativo) -->
+      <text x="340" y="347" text-anchor="middle" font-family="monospace" font-size="26" font-weight="700" fill="#4AE0B0" letter-spacing="2">12:30</text>
+      <!-- ícone PM -->
+      <text x="272" y="356" text-anchor="middle" font-family="sans-serif" font-size="8" fill="#4AE0B0">PM</text>
+      <!-- ícone alarme no display -->
+      <text x="407" y="356" text-anchor="middle" font-family="sans-serif" font-size="9" fill="#4AE0B0">⏰</text>
+
+      <!-- botão SNOOZE/SET no topo (botão giratório) -->
+      <ellipse cx="340" cy="148" rx="22" ry="10" fill="#C8CCD8" stroke="#8890A8" stroke-width="1.5"/>
+      <ellipse cx="340" cy="145" rx="22" ry="10" fill="#D8DCE8" stroke="#9098B0" stroke-width="1.5"/>
+      <!-- linhas de textura do knob -->
+      <line x1="322" y1="144" x2="358" y2="144" stroke="#A8B0C8" stroke-width="0.8" stroke-dasharray="2 3"/>
+      <text x="340" y="139" text-anchor="middle" font-family="sans-serif" font-size="7" fill="#5A6080" font-weight="600">SNOOZE</text>
+      <text x="340" y="131" text-anchor="middle" font-family="sans-serif" font-size="7" fill="#5A6080">SET</text>
+
+      <!-- botão LIGHT (esquerda) -->
+      <rect x="188" y="230" width="32" height="32" rx="6" fill="#D8DCE8" stroke="#9098B0" stroke-width="1.2"/>
+      <text x="204" y="251" text-anchor="middle" font-family="sans-serif" font-size="7" fill="#3A4060" font-weight="600">LIGHT</text>
+
+      <!-- botão SOM/música (esquerda, acima do light) -->
+      <rect x="200" y="188" width="28" height="28" rx="6" fill="#D8DCE8" stroke="#9098B0" stroke-width="1.2"/>
+      <text x="214" y="205" text-anchor="middle" font-family="sans-serif" font-size="14" fill="#3A4060">♪</text>
+
+      <!-- slider VOLUME (esquerda) -->
+      <rect x="170" y="252" width="10" height="68" rx="5" fill="#C0C4D0" stroke="#8890A8" stroke-width="1"/>
+      <rect x="168" y="268" width="14" height="16" rx="3" fill="#5A6490" stroke="#3A4070" stroke-width="1"/>
+      <text x="175" y="242" text-anchor="middle" font-family="sans-serif" font-size="7" fill="#5A6080" font-weight="600">VOL</text>
+
+      <!-- botão ALARME (esquerda, abaixo) -->
+      <rect x="190" y="274" width="32" height="28" rx="6" fill="#D8DCE8" stroke="#9098B0" stroke-width="1.2"/>
+      <text x="206" y="292" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#3A4060">⏰</text>
+
+      <!-- botão TIMER (direita) -->
+      <rect x="458" y="225" width="32" height="32" rx="6" fill="#D8DCE8" stroke="#9098B0" stroke-width="1.2"/>
+      <text x="474" y="246" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#3A4060">⏳</text>
+
+      <!-- slider TIME DIMMER (direita) -->
+      <rect x="502" y="248" width="10" height="72" rx="5" fill="#C0C4D0" stroke="#8890A8" stroke-width="1"/>
+      <rect x="500" y="278" width="14" height="16" rx="3" fill="#5A6490" stroke="#3A4070" stroke-width="1"/>
+      <text x="507" y="242" text-anchor="middle" font-family="sans-serif" font-size="6.5" fill="#5A6080" font-weight="600">BRILHO</text>
+
+      <!-- botão HORA/CLOCK (direita) -->
+      <rect x="460" y="272" width="32" height="28" rx="6" fill="#D8DCE8" stroke="#9098B0" stroke-width="1.2"/>
+      <text x="476" y="290" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#3A4060">🕐</text>
+
+      <!-- cabo de alimentação embaixo -->
+      <rect x="330" y="430" width="20" height="18" rx="3" fill="#888" stroke="#555" stroke-width="1"/>
+      <rect x="335" y="448" width="10" height="20" rx="2" fill="#666"/>
+      <text x="340" y="474" text-anchor="middle" font-family="sans-serif" font-size="9" fill="#888" font-weight="600">🔌 tomada</text>
+
+      <!-- LINHAS E LABELS - lado esquerdo -->
+
+      <!-- SNOOZE/SET -->
+      <line x1="318" y1="140" x2="224" y2="88" stroke="#2D6FA4" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#arr)"/>
+      <rect x="30" y="60" width="188" height="44" rx="7" fill="white" stroke="#C8D8EC" stroke-width="1"/>
+      <text x="124" y="78" text-anchor="middle" font-family="sans-serif" font-size="11" font-weight="700" fill="#1A1F2E">SNOOZE / SET</text>
+      <text x="124" y="94" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#5A6080">Gira + pressiona pra confirmar</text>
+
+      <!-- SOM -->
+      <line x1="200" y1="202" x2="176" y2="178" stroke="#2D6FA4" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#arr)"/>
+      <rect x="30" y="118" width="140" height="44" rx="7" fill="white" stroke="#C8D8EC" stroke-width="1"/>
+      <text x="100" y="136" text-anchor="middle" font-family="sans-serif" font-size="11" font-weight="700" fill="#1A1F2E">SOM (♪)</text>
+      <text x="100" y="152" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#5A6080">Liga / troca os sons</text>
+
+      <!-- VOLUME -->
+      <line x1="168" y1="278" x2="142" y2="278" stroke="#2D6FA4" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#arr)"/>
+      <rect x="30" y="176" width="106" height="44" rx="7" fill="white" stroke="#C8D8EC" stroke-width="1"/>
+      <text x="83" y="194" text-anchor="middle" font-family="sans-serif" font-size="11" font-weight="700" fill="#1A1F2E">VOLUME</text>
+      <text x="83" y="210" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#5A6080">Desliza ↑↓</text>
+
+      <!-- LIGHT -->
+      <line x1="188" y1="246" x2="142" y2="234" stroke="#2D6FA4" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#arr)"/>
+      <rect x="30" y="222" width="106" height="44" rx="7" fill="white" stroke="#C8D8EC" stroke-width="1"/>
+      <text x="83" y="240" text-anchor="middle" font-family="sans-serif" font-size="11" font-weight="700" fill="#1A1F2E">LUZ (LIGHT)</text>
+      <text x="83" y="256" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#5A6080">Liga / cor / brilho</text>
+
+      <!-- ALARME -->
+      <line x1="190" y1="290" x2="142" y2="292" stroke="#2D6FA4" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#arr)"/>
+      <rect x="30" y="270" width="106" height="44" rx="7" fill="white" stroke="#C8D8EC" stroke-width="1"/>
+      <text x="83" y="288" text-anchor="middle" font-family="sans-serif" font-size="11" font-weight="700" fill="#1A1F2E">ALARME (⏰)</text>
+      <text x="83" y="304" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#5A6080">Liga / configura</text>
+
+      <!-- LABELS - lado direito -->
+
+      <!-- TIMER -->
+      <line x1="490" y1="241" x2="522" y2="210" stroke="#2D6FA4" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#arr)"/>
+      <rect x="524" y="182" width="128" height="44" rx="7" fill="white" stroke="#C8D8EC" stroke-width="1"/>
+      <text x="588" y="200" text-anchor="middle" font-family="sans-serif" font-size="11" font-weight="700" fill="#1A1F2E">TIMER (⏳)</text>
+      <text x="588" y="216" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#5A6080">Timer p/ dormir</text>
+
+      <!-- TIME DIMMER -->
+      <line x1="516" y1="285" x2="524" y2="272" stroke="#2D6FA4" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#arr)"/>
+      <rect x="524" y="236" width="134" height="44" rx="7" fill="white" stroke="#C8D8EC" stroke-width="1"/>
+      <text x="591" y="254" text-anchor="middle" font-family="sans-serif" font-size="11" font-weight="700" fill="#1A1F2E">BRILHO DISPLAY</text>
+      <text x="591" y="270" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#5A6080">Desliza ↑↓</text>
+
+      <!-- HORA/CLOCK -->
+      <line x1="492" y1="285" x2="524" y2="298" stroke="#2D6FA4" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#arr)"/>
+      <rect x="524" y="280" width="128" height="44" rx="7" fill="white" stroke="#C8D8EC" stroke-width="1"/>
+      <text x="588" y="298" text-anchor="middle" font-family="sans-serif" font-size="11" font-weight="700" fill="#1A1F2E">HORA (🕐)</text>
+      <text x="588" y="314" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#5A6080">Segura 3s p/ acertar</text>
+
+      <!-- DISPLAY -->
+      <line x1="340" y1="364" x2="340" y2="390" stroke="#2D6FA4" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#arr)"/>
+      <rect x="254" y="392" width="172" height="32" rx="7" fill="white" stroke="#C8D8EC" stroke-width="1"/>
+      <text x="340" y="413" text-anchor="middle" font-family="sans-serif" font-size="10.5" font-weight="700" fill="#1A1F2E">Display — hora + status</text>
+    </svg>
+  </div>
+</div>
+
+<!-- ÍNDICE -->
+<div class="index-box">
+  <h2>O que tem aqui</h2>
+  <ul class="index-list">
+    <li><a href="#hora"><span class="index-num">1</span> Acertar a hora</a></li>
+    <li><a href="#alarme"><span class="index-num">2</span> Configurar o alarme</a></li>
+    <li><a href="#snooze"><span class="index-num">3</span> Soneca (Snooze)</a></li>
+    <li><a href="#luz"><span class="index-num">4</span> Luz ambiente</a></li>
+    <li><a href="#sons"><span class="index-num">5</span> Sons / Ruído branco</a></li>
+    <li><a href="#bebe"><span class="index-num">6</span> Modo bebê</a></li>
+    <li><a href="#timer"><span class="index-num">7</span> Timer para dormir</a></li>
+    <li><a href="#brilho"><span class="index-num">8</span> Brilho do display</a></li>
+  </ul>
+</div>
+
+<!-- 1. ACERTAR A HORA -->
+<div class="section" id="hora">
+  <div class="section-header">
+    <div class="section-icon icon-gold">🕐</div>
+    <h2>Acertar a hora</h2>
+  </div>
+  <div class="steps">
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-body">
+        <div class="step-title">Segure o botão HORA por 3 segundos</div>
+        <div class="step-desc">O display vai começar a piscar — isso significa que está pronto para editar.</div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-body">
+        <div class="step-title">Escolha o formato: 12h ou 24h</div>
+        <div class="step-desc">Gire o botão SNOOZE/SET para selecionar o formato que preferir. Depois, pressione para confirmar.</div>
+        <div class="options">
+          <span class="tag">12 horas (AM/PM)</span>
+          <span class="tag">24 horas</span>
+        </div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <div class="step-body">
+        <div class="step-title">Ajuste a hora</div>
+        <div class="step-desc">Gire para selecionar a hora correta. Pressione para confirmar e avançar para os minutos.</div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">4</div>
+      <div class="step-body">
+        <div class="step-title">Ajuste os minutos</div>
+        <div class="step-desc">Gire para selecionar os minutos. Pressione para salvar. Pronto, hora acertada! ✅</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 2. ALARME -->
+<div class="section" id="alarme">
+  <div class="section-header">
+    <div class="section-icon icon-gold">⏰</div>
+    <h2>Configurar o alarme</h2>
+  </div>
+  <div class="steps">
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-body">
+        <div class="step-title">Ativar ou desativar o alarme</div>
+        <div class="step-desc">Pressione o botão de alarme (⏰) uma vez. O ícone aparece no display quando está ativo.</div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-body">
+        <div class="step-title">Entrar nas configurações do alarme</div>
+        <div class="step-desc">Segure o botão de alarme por 3 segundos para configurar os detalhes.</div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <div class="step-body">
+        <div class="step-title">Configure em sequência — gire para selecionar, pressione para confirmar</div>
+        <div class="step-desc">O aparelho vai passar por cada configuração, uma de cada vez:</div>
+        <div class="options" style="margin-top:10px; flex-direction:column; gap:8px;">
+          <div style="display:flex; gap:8px; align-items:center;">
+            <span class="tag">Hora</span>
+            <span style="font-size:13px; color:#555">Escolha a hora em que quer acordar</span>
+          </div>
+          <div style="display:flex; gap:8px; align-items:center;">
+            <span class="tag">Minuto</span>
+            <span style="font-size:13px; color:#555">Escolha os minutos</span>
+          </div>
+          <div style="display:flex; gap:8px; align-items:center;">
+            <span class="tag">Som</span>
+            <span style="font-size:13px; color:#555">S01 a S07 (sons naturais) ou OFF (sem som)</span>
+          </div>
+          <div style="display:flex; gap:8px; align-items:center;">
+            <span class="tag">Volume</span>
+            <span style="font-size:13px; color:#555">U0 (silêncio) até U16 (máximo)</span>
+          </div>
+          <div style="display:flex; gap:8px; align-items:center;">
+            <span class="tag">Luz nascer do sol</span>
+            <span style="font-size:13px; color:#555">Quanto antes a luz começa a acender</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="callout" style="margin-top:20px;">
+    <strong>☀️ Função Nascer do Sol:</strong> Programe a luz para começar a acender gradualmente <strong>antes</strong> do alarme tocar — como um amanhecer real. Escolha: <strong>0 / 10 / 20 / 30 / 40 / 50 / 60 minutos</strong> antes ou OFF.
+  </div>
+</div>
+
+<!-- 3. SNOOZE -->
+<div class="section" id="snooze">
+  <div class="section-header">
+    <div class="section-icon icon-purple">💤</div>
+    <h2>Soneca (Snooze)</h2>
+  </div>
+  <div class="steps">
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-body">
+        <div class="step-title">Quando o alarme tocar, pressione SNOOZE/SET para mais 9 minutos</div>
+        <div class="step-desc">Você pode acionar o snooze quantas vezes quiser — não tem limite!</div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-body">
+        <div class="step-title">Para desligar de vez, pressione qualquer botão ou o botão do alarme (⏰)</div>
+        <div class="step-desc">Se ninguém apertar nada, o alarme desliga sozinho após <strong>30 minutos</strong>.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 4. LUZ AMBIENTE -->
+<div class="section" id="luz">
+  <div class="section-header">
+    <div class="section-icon icon-gold">🌟</div>
+    <h2>Luz ambiente</h2>
+  </div>
+  <div class="steps">
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-body">
+        <div class="step-title">Pressione LIGHT para ligar ou trocar a cor</div>
+        <div class="step-desc">Cada toque passa para a próxima cor. São 12 cores disponíveis (C01 a C12).</div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-body">
+        <div class="step-title">Gire o botão LIGHT para ajustar o brilho</div>
+        <div class="step-desc">20 níveis de brilho — de L1 (fraquinho) até L20 (máximo).</div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <div class="step-body">
+        <div class="step-title">Segure LIGHT por 3 segundos para desligar a luz</div>
+        <div class="step-desc">Um toque simples só troca a cor — para desligar, precisa segurar.</div>
+      </div>
+    </div>
+  </div>
+  <div class="callout blue" style="margin-top:20px;">
+    <strong>Dica para dormir:</strong> Use a luz em cor laranja ou vermelha com brilho baixo — essas cores não interferem na produção de melatonina e ajudam a relaxar antes de dormir.
+  </div>
+</div>
+
+<!-- 5. SONS -->
+<div class="section" id="sons">
+  <div class="section-header">
+    <div class="section-icon icon-teal">🎵</div>
+    <h2>Sons / Ruído branco</h2>
+  </div>
+  <div class="steps">
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-body">
+        <div class="step-title">Pressione o botão SOM (♪) para ligar ou trocar o som</div>
+        <div class="step-desc">Cada toque avança para o próximo. São 30 sons ao total (S01 a S30).</div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-body">
+        <div class="step-title">Deslize o controle de VOLUME para ajustar</div>
+        <div class="step-desc">Para cima = mais alto · para baixo = mais baixo.</div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <div class="step-body">
+        <div class="step-title">Segure o botão SOM por 3 segundos para desligar</div>
+      </div>
+    </div>
+  </div>
+  <table class="sound-table">
+    <thead>
+      <tr><th>Códigos</th><th>O que são</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>S01 – S07</strong></td><td>Sons para o alarme (chuva, pássaros, ondas do mar, etc.)</td></tr>
+      <tr><td><strong>S08 – S30</strong></td><td>Sons para relaxar e dormir — ruído branco, natureza, meditação e sons especiais para bebês</td></tr>
+    </tbody>
+  </table>
+  <div class="callout" style="margin-top:20px;">
+    <strong>O que é ruído branco?</strong> É um som contínuo e uniforme (como um ventilador ou chuva constante) que encobre outros barulhos do ambiente e ajuda a dormir melhor — funciona muito bem para adultos e crianças.
+  </div>
+</div>
+
+<!-- 6. MODO BEBÊ -->
+<div class="section" id="bebe">
+  <div class="section-header">
+    <div class="section-icon icon-pink">👶</div>
+    <h2>Modo bebê</h2>
+  </div>
+  <p style="font-size:14px; color:#4A4A4A; margin-bottom:20px; line-height:1.7;">
+    Este aparelho tem sons desenvolvidos especialmente para bebês e recém-nascidos. A luz suave e os sons tranquilizadores criam um ambiente seguro e acolhedor para o sono do seu filho.
+  </p>
+  <div class="steps">
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-body">
+        <div class="step-title">Sons de batimentos cardíacos maternos</div>
+        <div class="step-desc">Entre os sons disponíveis, há batimentos que imitam o coração da mãe como o bebê ouvia dentro do útero. Esse som é um dos mais eficazes para acalmar recém-nascidos. Explore os sons S08 a S30 para encontrá-lo.</div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-body">
+        <div class="step-title">Use a luz em cor quente e brilho baixo</div>
+        <div class="step-desc">Tons de laranja e âmbar com intensidade L1 ou L2 criam um ambiente semelhante ao de uma luz de abajur, ideal para não acordar o bebê ao entrar no quarto.</div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <div class="step-body">
+        <div class="step-title">Ative o Timer para o som desligar sozinho</div>
+        <div class="step-desc">Defina um tempo de 30 ou 60 minutos no timer para o som apagar automaticamente depois que o bebê adormecer — sem precisar entrar no quarto.</div>
+      </div>
+    </div>
+  </div>
+  <div class="callout purple" style="margin-top:20px;">
+    <strong>💡 Dica:</strong> Posicione o aparelho a pelo menos 1 metro do berço, em um móvel estável, sempre ligado na tomada. Nunca coloque dentro ou pendurado no berço.
+  </div>
+</div>
+
+<!-- 7. TIMER -->
+<div class="section" id="timer">
+  <div class="section-header">
+    <div class="section-icon icon-green">⏳</div>
+    <h2>Timer para dormir</h2>
+  </div>
+  <p style="font-size:14px; color:#555; margin-bottom:20px;">Ative um som de fundo e defina um tempo para ele desligar sozinho enquanto você pega no sono.</p>
+  <div class="steps">
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-body">
+        <div class="step-title">Pressione o botão TIMER (⏳) para ligar e escolher o tempo</div>
+        <div class="step-desc">Cada toque avança para a próxima opção:</div>
+        <div class="options">
+          <span class="tag blue">15 min</span>
+          <span class="tag blue">30 min</span>
+          <span class="tag blue">60 min</span>
+          <span class="tag blue">90 min</span>
+          <span class="tag blue">120 min</span>
+          <span class="tag blue">180 min</span>
+        </div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-body">
+        <div class="step-title">Para desligar o timer antes do tempo, segure TIMER por 3 segundos</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 8. BRILHO DO DISPLAY -->
+<div class="section" id="brilho">
+  <div class="section-header">
+    <div class="section-icon icon-pink">💡</div>
+    <h2>Brilho do display</h2>
+  </div>
+  <div class="steps">
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-body">
+        <div class="step-title">Deslize o controle BRILHO (TIME DIMMER) para cima ou para baixo</div>
+        <div class="step-desc">Para cima = display mais brilhante · para baixo = display mais escuro.<br>Ideal para não atrapalhar quem dorme com o quarto escuro.</div>
+      </div>
+    </div>
+  </div>
+  <div class="callout blue" style="margin-top:20px;">
+    <strong>Dica:</strong> Antes de dormir, deixe o brilho do display bem baixo. Assim a luz do relógio não incomoda durante a noite.
+  </div>
+</div>
+
+<!-- RODAPÉ -->
+<div class="footer">
+  <div>Ficou com alguma dúvida? Fale com a gente:</div>
+  <div class="footer-contacts">
+    <div class="footer-contact-item">
+      <span>✉️</span>
+      <a href="mailto:gbsimports08@gmail.com">gbsimports08@gmail.com</a>
+    </div>
+    <div class="footer-contact-item">
+      <span>📲</span>
+      <a href="https://wa.me/5534991052462">WhatsApp (34) 99105-2462</a>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>
